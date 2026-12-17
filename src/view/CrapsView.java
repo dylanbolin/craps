@@ -30,26 +30,27 @@ public class CrapsView extends JFrame {
     private static final int shortcutMask = Toolkit.getDefaultToolkit()
         .getMenuShortcutKeyMaskEx();
 
+    // card names
     public static final String START_SCREEN = "START";
     public static final String GAME_SCREEN = "GAME";
 
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel cardPanel = new JPanel(cardLayout);
 
+    // menu components
     private final JMenuItem newGameItem = new JMenuItem("New Game");
     private final JMenuItem exitItem = new JMenuItem("Exit");
     private final JMenuItem rulesItem = new JMenuItem("Rules");
     private final JMenuItem aboutItem = new JMenuItem("About");
 
+    // START screen components
     private final JLabel titleLabel = new JLabel("Craps", SwingConstants.CENTER);
     private final JButton startButton = new JButton("Start");
     private final JButton aboutButton = new JButton("About");
     private final JLabel bankrollLabel = new JLabel("Bank: $");
     private final JTextField bankrollField = new JTextField("100", 5);
 
-    // TODO: add ALL IN button, wire into everything
-    private final JLabel playerWinLabel = new JLabel("Player Wins: 0");
-    private final JLabel houseWinLabel = new JLabel("House Wins: 0");
+    // GAME screen components
     private final JLabel pointLabel = new JLabel("Point: OFF");
     private final JLabel diceLabel = new JLabel("Dice: [ - ] [ - ]", SwingConstants.CENTER);
     private final JLabel statusLabel = new JLabel("Place a bet and roll!", SwingConstants.CENTER);
@@ -60,14 +61,13 @@ public class CrapsView extends JFrame {
 
     public CrapsView() {
         setTitle("Craps - Game");
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setSize(420, 310);
-        setLayout(new BorderLayout(10, 10));
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        setLayout(new BorderLayout(10, 10));
 
         setupMenuBar();
         setupLayout();
-        setupButtonShortcuts();
     }
 
     private void setupLayout() {
@@ -80,15 +80,17 @@ public class CrapsView extends JFrame {
     private void setupMenuBar() {
         JMenuBar menuBar = new JMenuBar();
 
+        // Game Menu
         JMenu gameMenu = new JMenu("Game");
         gameMenu.setMnemonic(KeyEvent.VK_G);
         gameMenu.setToolTipText("Alt + G");
         newGameItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, shortcutMask));
-        exitItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, shortcutMask));
+        exitItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_E, shortcutMask));
         gameMenu.add(newGameItem);
         gameMenu.addSeparator();
         gameMenu.add(exitItem);
 
+        // Help Menu
         JMenu helpMenu = new JMenu("Help");
         helpMenu.setMnemonic(KeyEvent.VK_H);
         helpMenu.setToolTipText("Alt + H");
@@ -106,9 +108,11 @@ public class CrapsView extends JFrame {
     private JPanel buildStartPanel() {
         JPanel startPanel = new JPanel(new BorderLayout(10, 10));
 
+        // top: title
         titleLabel.setFont(new Font("SansSerif", Font.BOLD, 36));
         startPanel.add(titleLabel, BorderLayout.NORTH);
 
+        // center: start and about buttons, stacked
         JPanel buttonPanel = new JPanel(new GridLayout(2, 1, 0, 10));
         buttonPanel.add(startButton);
         buttonPanel.add(aboutButton);
@@ -117,6 +121,7 @@ public class CrapsView extends JFrame {
         centerPanel.add(buttonPanel);
         startPanel.add(centerPanel, BorderLayout.CENTER);
 
+        // bottom: bankroll input
         JPanel bankrollPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         bankrollLabel.setText("Starting bankroll: $");
         bankrollLabel.setLabelFor(bankrollField);
@@ -130,21 +135,21 @@ public class CrapsView extends JFrame {
     private JPanel buildGamePanel() {
         JPanel gamePanel = new JPanel(new BorderLayout(10, 10));
 
-        JPanel topPanel = new JPanel(new GridLayout(2, 2, 10, 2));
+        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         topPanel.add(bankDisplayLabel);
         topPanel.add(pointLabel);
-        topPanel.add(playerWinLabel);
-        topPanel.add(houseWinLabel);
 
         diceLabel.setFont(new Font("SansSerif", Font.BOLD, 24));
         JPanel centerPanel = new JPanel(new GridLayout(2, 1));
         centerPanel.add(diceLabel);
         centerPanel.add(statusLabel);
 
+        // roll button row
+        rollButton.setToolTipText("SPACE");
         JPanel rollPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         rollPanel.add(rollButton);
-        rollButton.setEnabled(false);
 
+        // bet row
         JPanel betPanel = new JPanel(new FlowLayout(FlowLayout.CENTER));
         placeBetButton.setToolTipText("ENTER");
 
@@ -152,6 +157,7 @@ public class CrapsView extends JFrame {
         betPanel.add(betField);
         betPanel.add(placeBetButton);
 
+        // stack roll row above bet row
         JPanel southPanel = new JPanel(new GridLayout(2, 1));
         southPanel.add(rollPanel);
         southPanel.add(betPanel);
@@ -162,7 +168,8 @@ public class CrapsView extends JFrame {
         return gamePanel;
     }
 
-    private void setupButtonShortcuts() {
+    private void setupShortcuts() {
+        // SPACE -> roll, from anywhere in the window
         getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
             .put(KeyStroke.getKeyStroke(KeyEvent.VK_SPACE, 0), "roll");
         getRootPane().getActionMap().put("roll", new AbstractAction() {
@@ -221,10 +228,9 @@ public class CrapsView extends JFrame {
         return Integer.parseInt(bankrollField.getText().trim());
     }
 
-    public void updateView(int playerWins, int houseWins, int d1, int d2, int point, int bankroll, int bet,
-                           String status, boolean gameOver, boolean isBankrollSet, boolean betPlaced) {
-        playerWinLabel.setText("Player Wins: " + playerWins);
-        houseWinLabel.setText("House Wins: " + houseWins);
+    public void updateView(int d1, int d2, int point, int bankroll, int bet,
+                           String status, boolean gameOver, boolean isBankrollSet,
+                           boolean betPlaced) {
         diceLabel.setText(d1 == 0 ? "Dice: [ - ] [ - ]"
             : String.format("Dice: [ %d ] [ %d ] (Sum: %d)", d1, d2, d1 + d2));
         pointLabel.setText(point == 0 ? "Point: OFF" : "Point: " + point);

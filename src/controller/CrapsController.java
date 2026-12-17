@@ -11,6 +11,7 @@ public class CrapsController {
         model = theModel;
         crapsView = theView;
 
+        // wire button and menu bar events
         crapsView.addBetListener(e -> handleBet());
         crapsView.addRollListener(e -> handleRoll());
         crapsView.addNewGameListener(e -> handleNewGame());
@@ -70,11 +71,9 @@ public class CrapsController {
 
     private void syncView() {
         crapsView.updateView(
-            model.getPlayerWins(), model.getHouseWins(), model.getDie1(),
-            model.getDie2(), model.getPoint(), model.getBankroll(),
-            model.getBet(), model.getStatusMessage(), model.isGameOver(),
-            model.isBankrollSet(), model.isBetPlaced()
+            model.getDie1(), model.getDie2(), model.getPoint(),
+            model.getBankroll(), model.getBet(), model.getStatusMessage(),
+            model.isGameOver(), model.isBankrollSet(), model.isBetPlaced()
         );
     }
-
 }
