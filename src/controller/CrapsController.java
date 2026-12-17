@@ -2,6 +2,7 @@ package controller;
 
 import model.CrapsModel;
 import view.CrapsView;
+import view.SoundPlayer;
 
 public class CrapsController {
     private final CrapsModel model;
@@ -28,12 +29,15 @@ public class CrapsController {
         crapsView.addAboutListener(e -> crapsView.showDialog("About",
             "Craps game v1.0 built with Java Swing (Open JDK 24.0.2) by Dylan Bolin(dylbol07)."));
         crapsView.addStartListener(e -> handleStart());
+        crapsView.addMuteListener(e -> SoundPlayer.setMuted(crapsView.isMuteSelected()));
     }
 
     private void handleStart() {
         try {
             int bankroll = crapsView.getBankrollInput();
             if (bankroll <= 0) {
+                crapsView.showDialog("Invalid Input",
+                    "Please enter a positive whole number for your bankroll.");
                 return;
             }
             model.setBankroll(bankroll);
@@ -65,7 +69,20 @@ public class CrapsController {
     }
 
     private void handleRoll() {
+        int playerWinsBefore = model.getPlayerWins();
+        int houseWinsBefore = model.getHouseWins();
+
         model.rollDice();
+
+        if (model.isGameOver()) {
+            SoundPlayer.play(SoundPlayer.Sound.BANKRUPT);
+        } else if (model.getPlayerWins() > playerWinsBefore) {
+            SoundPlayer.play(SoundPlayer.Sound.WIN);
+        } else if (model.getHouseWins() > houseWinsBefore) {
+            SoundPlayer.play(SoundPlayer.Sound.LOSE);
+        } else {
+            SoundPlayer.play(SoundPlayer.Sound.ROLL);
+        }
         syncView();
     }
 

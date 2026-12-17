@@ -2,6 +2,7 @@ package view;
 
 import javax.swing.AbstractAction;
 import javax.swing.JButton;
+import javax.swing.JCheckBoxMenuItem;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -40,6 +41,7 @@ public class CrapsView extends JFrame {
     private final JMenuItem exitItem = new JMenuItem("Exit");
     private final JMenuItem rulesItem = new JMenuItem("Rules");
     private final JMenuItem aboutItem = new JMenuItem("About");
+    private final JCheckBoxMenuItem muteItem = new JCheckBoxMenuItem("Mute Sound");
 
     private final JLabel titleLabel = new JLabel("Craps", SwingConstants.CENTER);
     private final JButton startButton = new JButton("Start");
@@ -84,7 +86,10 @@ public class CrapsView extends JFrame {
         gameMenu.setToolTipText("Alt + G");
         newGameItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, shortcutMask));
         exitItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, shortcutMask));
+        muteItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_M, shortcutMask));
         gameMenu.add(newGameItem);
+        gameMenu.addSeparator();
+        gameMenu.add(muteItem);
         gameMenu.addSeparator();
         gameMenu.add(exitItem);
 
@@ -208,6 +213,13 @@ public class CrapsView extends JFrame {
     public void addBetListener(ActionListener listener) {
         placeBetButton.addActionListener(listener);
         betField.addActionListener(listener);
+    }
+    public void addMuteListener(ActionListener listener) {
+        muteItem.addActionListener(listener);
+    }
+
+    public boolean isMuteSelected() {
+        return muteItem.isSelected();
     }
 
     public int getBetInput() throws NumberFormatException {
