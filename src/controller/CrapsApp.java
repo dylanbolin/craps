@@ -1,4 +1,5 @@
-import controller.CrapsController;
+package controller;
+
 import javax.swing.SwingUtilities;
 import model.CrapsModel;
 import view.CrapsView;
