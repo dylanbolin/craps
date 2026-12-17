@@ -63,7 +63,7 @@ public class CrapsModel {
         if (myPoint == 0) {
             if (sum == 7 || sum == 11) {
                 myBankroll += myBet * 2;
-                myStatusMessage = "Natural " + sum + "! You win!";
+                myStatusMessage = "Natural " + sum + "! You win $" + myBet * 2 + "!";
                 myBet = myBet * 2;
                 myPlayerWins++;
                 resolved = true;
@@ -78,7 +78,7 @@ public class CrapsModel {
         } else {
             if (sum == myPoint) {
                 myBankroll += myBet * 2;
-                myStatusMessage = "Hit the point (" + myPoint + ")! You win!";
+                myStatusMessage = "Hit the point (" + myPoint + ")! You win $" + myBet * 2 + "!";
                 myPlayerWins++;
                 myBet = myBet * 2;
                 myPoint = 0;
