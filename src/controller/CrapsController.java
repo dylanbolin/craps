@@ -1,22 +1,50 @@
+/*
+ * TCSS 305 - Craps Game
+ * Fall 2026
+ */
 package controller;
 
 import model.CrapsModel;
 import view.CrapsView;
 import view.SoundPlayer;
 
+/**
+ * CrapsController connects the craps model to the view. It listens for user
+ * actions, updates the model, plays sounds, and refreshes the view.
+ *
+ * @author Dylan Bolin
+ * @version 16 December 2026
+ */
 public class CrapsController {
-    private final CrapsModel model;
-    private final CrapsView crapsView;
 
-    public CrapsController(CrapsModel theModel, CrapsView theView) {
-        model = theModel;
-        crapsView = theView;
+    /** The title of the dialog shown when the player's input is invalid. */
+    private static final String INVALID_INPUT_TITLE = "Invalid Input";
 
-        crapsView.addBetListener(e -> handleBet());
-        crapsView.addRollListener(e -> handleRoll());
-        crapsView.addNewGameListener(e -> handleNewGame());
-        crapsView.addExitListener(e -> handleExit());
-        crapsView.addRulesListener(e -> crapsView.showDialog("Craps Rules",
+    /** The message shown when the starting bankroll is not a positive whole number. */
+    private static final String INVALID_BANKROLL_MESSAGE =
+        "Please enter a positive whole number for your bankroll.";
+
+    /** The model that holds the game state and rules. */
+    private final CrapsModel myModel;
+
+    /** The view that displays the game and receives user input. */
+    private final CrapsView myView;
+
+    /**
+     * Constructs a controller and registers its listeners on the view.
+     *
+     * @param theModel the game model
+     * @param theView the game view
+     */
+    public CrapsController(final CrapsModel theModel, final CrapsView theView) {
+        myModel = theModel;
+        myView = theView;
+
+        myView.addBetListener(e -> handleBet());
+        myView.addRollListener(e -> handleRoll());
+        myView.addNewGameListener(e -> handleNewGame());
+        myView.addExitListener(e -> handleExit());
+        myView.addRulesListener(e -> myView.showDialog("Craps Rules",
             """
                 Come-Out Roll (First Roll):
                  7 or 11 wins.\s
@@ -26,59 +54,73 @@ public class CrapsController {
                 Point Phase:
                  Roll the Point again to win.
                  Roll a 7 to lose."""));
-        crapsView.addAboutListener(e -> crapsView.showDialog("About",
+        myView.addAboutListener(e -> myView.showDialog("About",
             "Craps game v1.0 built with Java Swing (Open JDK 24.0.2) by Dylan Bolin(dylbol07)."));
-        crapsView.addStartListener(e -> handleStart());
-        crapsView.addMuteListener(e -> SoundPlayer.setMuted(crapsView.isMuteSelected()));
+        myView.addStartListener(e -> handleStart());
+        myView.addMuteListener(e -> SoundPlayer.setMuted(myView.isMuteSelected()));
     }
 
+    /**
+     * Reads the starting bankroll from the view and starts the game. Shows an
+     * error dialog if the input is not a positive whole number.
+     */
     private void handleStart() {
         try {
-            int bankroll = crapsView.getBankrollInput();
+            final int bankroll = myView.getBankrollInput();
             if (bankroll <= 0) {
-                crapsView.showDialog("Invalid Input",
-                    "Please enter a positive whole number for your bankroll.");
+                myView.showDialog(INVALID_INPUT_TITLE, INVALID_BANKROLL_MESSAGE);
                 return;
             }
-            model.setBankroll(bankroll);
+            myModel.setBankroll(bankroll);
             syncView();
         } catch (NumberFormatException e) {
-            crapsView.showDialog("Invalid Input", "Please enter a positive whole number for your bankroll.");
+            myView.showDialog(INVALID_INPUT_TITLE, INVALID_BANKROLL_MESSAGE);
         }
     }
 
+    /**
+     * Exits the application if the player confirms.
+     */
     private void handleExit() {
-        if (crapsView.confirmExit()) {
+        if (myView.confirmExit()) {
             System.exit(0);
         }
     }
 
+    /**
+     * Reads the bet from the view and places it in the model. Shows an error
+     * dialog if the bet is not a number or is not allowed.
+     */
     private void handleBet() {
         try {
-            int bet = crapsView.getBetInput();
-            if (!model.placeBet(bet)) {
-                crapsView.showDialog("Invalid Bet",
+            final int bet = myView.getBetInput();
+            if (!myModel.placeBet(bet)) {
+                myView.showDialog("Invalid Bet",
                     "Enter a bet between $1 and your current bankroll.");
                 return;
             }
             syncView();
         } catch (NumberFormatException e) {
-            crapsView.showDialog("Invalid Input",
+            myView.showDialog(INVALID_INPUT_TITLE,
                 "Please enter a positive whole number for your bet.");
         }
     }
 
+    /**
+     * Rolls the dice in the model, plays the sound that matches the outcome,
+     * and refreshes the view.
+     */
     private void handleRoll() {
-        int playerWinsBefore = model.getPlayerWins();
-        int houseWinsBefore = model.getHouseWins();
+        final int playerWinsBefore = myModel.getPlayerWins();
+        final int houseWinsBefore = myModel.getHouseWins();
 
-        model.rollDice();
+        myModel.rollDice();
 
-        if (model.isGameOver()) {
+        if (myModel.isGameOver()) {
             SoundPlayer.play(SoundPlayer.Sound.BANKRUPT);
-        } else if (model.getPlayerWins() > playerWinsBefore) {
+        } else if (myModel.getPlayerWins() > playerWinsBefore) {
             SoundPlayer.play(SoundPlayer.Sound.WIN);
-        } else if (model.getHouseWins() > houseWinsBefore) {
+        } else if (myModel.getHouseWins() > houseWinsBefore) {
             SoundPlayer.play(SoundPlayer.Sound.LOSE);
         } else {
             SoundPlayer.play(SoundPlayer.Sound.ROLL);
@@ -86,17 +128,23 @@ public class CrapsController {
         syncView();
     }
 
+    /**
+     * Resets the model for a new game and refreshes the view.
+     */
     private void handleNewGame() {
-        model.resetGame();
+        myModel.resetGame();
         syncView();
     }
 
+    /**
+     * Copies the current model state into the view.
+     */
     private void syncView() {
-        crapsView.updateView(
-            model.getPlayerWins(), model.getHouseWins(), model.getDie1(),
-            model.getDie2(), model.getPoint(), model.getBankroll(),
-            model.getBet(), model.getStatusMessage(), model.isGameOver(),
-            model.isBankrollSet(), model.isBetPlaced()
+        myView.updateView(
+            myModel.getPlayerWins(), myModel.getHouseWins(), myModel.getDie1(),
+            myModel.getDie2(), myModel.getPoint(), myModel.getBankroll(),
+            myModel.getBet(), myModel.getStatusMessage(), myModel.isGameOver(),
+            myModel.isBankrollSet(), myModel.isBetPlaced()
         );
     }
 
