@@ -6,12 +6,13 @@ public class CrapsModel {
 
     private static final String INITIAL_STATUS = "Place a bet and roll the dice!";
     private static final int DEFAULT_BET = 10;
+    private static final int DEFAULT_BANKROLL = 100;
 
     private final Random random = new Random();
     private int myDie1, myDie2;
     private int myPoint = 0;
-    private int myBankroll;
-    private int myBet;
+    private int myBankroll = DEFAULT_BANKROLL;
+    private int myBet = DEFAULT_BET;
     private String myStatusMessage = INITIAL_STATUS;
     private boolean myGameOver = false;
     private boolean myBankrollSet = false;
@@ -21,7 +22,7 @@ public class CrapsModel {
         myDie1 = 0;
         myDie2 = 0;
         myPoint = 0;
-        myBankroll = 0;
+        myBankroll = DEFAULT_BANKROLL;
         myBet = DEFAULT_BET;
         myStatusMessage = INITIAL_STATUS;
         myGameOver = false;
@@ -60,6 +61,7 @@ public class CrapsModel {
             if (sum == 7 || sum == 11) {
                 myBankroll += myBet * 2;
                 myStatusMessage = "Natural " + sum + "! You win!";
+                myBet = myBet * 2;
                 resolved = true;
             } else if (sum == 2 || sum == 3 || sum == 12) {
                 myStatusMessage = "Craps (" + sum + ")! You lose!";
@@ -72,6 +74,7 @@ public class CrapsModel {
             if (sum == myPoint) {
                 myBankroll += myBet * 2;
                 myStatusMessage = "Hit the point (" + myPoint + ")! You win!";
+                myBet = myBet * 2;
                 myPoint = 0;
                 resolved = true;
             } else if (sum == 7) {
