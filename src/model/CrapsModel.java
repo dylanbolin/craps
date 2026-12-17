@@ -9,6 +9,7 @@ public class CrapsModel {
     private static final int DEFAULT_BANKROLL = 100;
 
     private final Random random = new Random();
+    private int myPlayerWins, myHouseWins;
     private int myDie1, myDie2;
     private int myPoint = 0;
     private int myBankroll = DEFAULT_BANKROLL;
@@ -19,6 +20,8 @@ public class CrapsModel {
     private boolean myBetPlaced = false;
 
     public void resetGame() {
+        myPlayerWins = 0;
+        myHouseWins = 0;
         myDie1 = 0;
         myDie2 = 0;
         myPoint = 0;
@@ -62,9 +65,11 @@ public class CrapsModel {
                 myBankroll += myBet * 2;
                 myStatusMessage = "Natural " + sum + "! You win!";
                 myBet = myBet * 2;
+                myPlayerWins++;
                 resolved = true;
             } else if (sum == 2 || sum == 3 || sum == 12) {
                 myStatusMessage = "Craps (" + sum + ")! You lose!";
+                myHouseWins++;
                 resolved = true;
             } else {
                 myPoint = sum;
@@ -74,11 +79,13 @@ public class CrapsModel {
             if (sum == myPoint) {
                 myBankroll += myBet * 2;
                 myStatusMessage = "Hit the point (" + myPoint + ")! You win!";
+                myPlayerWins++;
                 myBet = myBet * 2;
                 myPoint = 0;
                 resolved = true;
             } else if (sum == 7) {
                 myStatusMessage = "Seven-out! You lose!";
+                myHouseWins++;
                 myPoint = 0;
                 resolved = true;
             } else {
@@ -98,6 +105,12 @@ public class CrapsModel {
         }
     }
 
+    public int getPlayerWins() {
+        return myPlayerWins;
+    }
+    public int getHouseWins() {
+        return myHouseWins;
+    }
     public int getDie1() {
         return myDie1;
     }
