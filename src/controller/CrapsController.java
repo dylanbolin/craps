@@ -14,7 +14,7 @@ public class CrapsController {
         crapsView.addBetListener(e -> handleBet());
         crapsView.addRollListener(e -> handleRoll());
         crapsView.addNewGameListener(e -> handleNewGame());
-        crapsView.addExitListener(e -> System.exit(0));
+        crapsView.addExitListener(e -> handleExit());
         crapsView.addRulesListener(e -> crapsView.showDialog("Craps Rules",
             """
                 Come-Out Roll (First Roll):
@@ -40,6 +40,12 @@ public class CrapsController {
             syncView();
         } catch (NumberFormatException e) {
             crapsView.showDialog("Invalid Input", "Please enter a positive whole number for your bankroll.");
+        }
+    }
+
+    private void handleExit() {
+        if (crapsView.confirmExit()) {
+            System.exit(0);
         }
     }
 

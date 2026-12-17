@@ -83,7 +83,7 @@ public class CrapsView extends JFrame {
         gameMenu.setMnemonic(KeyEvent.VK_G);
         gameMenu.setToolTipText("Alt + G");
         newGameItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_N, shortcutMask));
-        exitItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_E, shortcutMask));
+        exitItem.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, shortcutMask));
         gameMenu.add(newGameItem);
         gameMenu.addSeparator();
         gameMenu.add(exitItem);
@@ -217,6 +217,16 @@ public class CrapsView extends JFrame {
 
     public int getBankrollInput() throws NumberFormatException {
         return Integer.parseInt(bankrollField.getText().trim());
+    }
+
+    public boolean confirmExit() {
+        int choice = JOptionPane.showConfirmDialog(
+            this,
+            "Are you sure you want to EXIT?",
+            "Confirm Exit",
+            JOptionPane.YES_NO_OPTION,
+            JOptionPane.QUESTION_MESSAGE);
+        return choice == JOptionPane.YES_OPTION;
     }
 
     public void updateView(int playerWins, int houseWins, int d1, int d2, int point, int bankroll, int bet,
